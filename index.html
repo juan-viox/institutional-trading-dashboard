@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIC — Alvarado Investment Corp · Institutional Trading</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap');
+
+:root {
+  --navy:      #07090f;
+  --navy2:     #0b0f1a;
+  --navy3:     #0f1520;
+  --navy4:     #161e2e;
+  --navy5:     #1e2a3d;
+  --border:    rgba(180,155,90,0.11);
+  --border2:   rgba(180,155,90,0.22);
+  --gold:      #c9a84c;
+  --gold2:     #e2c06a;
+  --gold3:     #f0d490;
+  --gold-dim:  rgba(201,168,76,0.07);
+  --gold-glow: rgba(201,168,76,0.15);
+  --text:      #ccc8bc;
+  --text2:     #7a7668;
+  --text3:     #3e3c36;
+  --white:     #eceae2;
+  --green:     #1f8f5e;
+  --green2:    #2db87a;
+  --green-dim: rgba(31,143,94,0.12);
+  --red:       #b03228;
+  --red2:      #d95040;
+  --red-dim:   rgba(176,50,40,0.12);
+  --amber:     #c07818;
+  --amber2:    #e09030;
+  --amber-dim: rgba(192,120,24,0.12);
+  --blue2:     #3a82d4;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; }
+
+body {
+  background: var(--navy);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+/* Subtle scanline */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.025) 3px, rgba(0,0,0,0.025) 4px);
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ── TOPBAR ─────────────────────────────────── */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--navy2);
+  border-bottom: 1px solid var(--border2);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  height: 52px;
+  gap: 0;
+}
+
+.logo-block {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding-right: 28px;
+  border-right: 1px solid var(--border);
+  margin-right: 24px;
+  flex-shrink: 0;
+}
+
+.logo-aic {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 0.14em;
+  line-height: 1;
+}
+
+.logo-sub {
+  font-size: 10px;
+  color: var(--text2);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 300;
+}
+
+.nav-tabs {
+  display: flex;
+  height: 100%;
+  gap: 0;
+}
+
+.nav-tab {
+  height: 100%;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  font-size: 11px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text2);
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  font-family: 'DM Mono', monospace;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+}
+.nav-tab:hover { color: var(--text); background: var(--navy3); }
+.nav-tab.active { color: var(--gold); border-bottom-color: var(--gold); background: var(--gold-dim); }
+
+.topbar-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.live-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--green2);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.live-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--green2);
+  animation: livepulse 1.6s ease-in-out infinite;
+}
+@keyframes livepulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.ticker-row {
+  display: flex;
+  gap: 18px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+}
+.ticker-item { display: flex; flex-direction: column; align-items: flex-end; }
+.ticker-pair { font-size: 8px; color: var(--text2); letter-spacing: 0.1em; text-transform: uppercase; }
+.ticker-price { color: var(--white); font-weight: 500; }
+.ticker-chg { font-size: 9px; }
+.up  { color: var(--green2); }
+.dn  { color: var(--red2); }
+
+.clock-wrap {
+  border-left: 1px solid var(--border);
+  padding-left: 20px;
+  font-family: 'DM Mono', monospace;
+  text-align: right;
+}
+.clock-time    { font-size: 16px; color: var(--white); font-weight: 500; letter-spacing: 0.04em; }
+.clock-session { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; }
+
+/* ── LAYOUT ─────────────────────────────────── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── STAT STRIP ─────────────────────────────── */
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  border-bottom: 1px solid var(--border);
+}
+.stat-cell {
+  padding: 14px 20px;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.stat-cell:last-child { border-right: none; }
+.stat-label { font-size: 9px; color: var(--text2); font-family: 'DM Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; }
+.stat-value { font-size: 22px; font-family: 'Cormorant Garamond', serif; font-weight: 600; color: var(--white); }
+.stat-badge { font-size: 9px; font-family: 'DM Mono', monospace; letter-spacing: 0.08em; }
+.badge-live   { color: var(--green2); }
+.badge-aggr   { color: var(--amber2); }
+.badge-guard  { color: var(--blue2); }
+
+/* ── SECTION GRID ───────────────────────────── */
+.section-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.section-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.section-grid-full {
+  border-bottom: 1px solid var(--border);
+}
+
+.panel {
+  background: var(--navy);
+  padding: 20px 24px;
+}
+
+.panel-title {
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-family: 'DM Mono', monospace;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.panel-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── POSITIONS TABLE ────────────────────────── */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  font-family: 'DM Mono', monospace;
+}
+.data-table th {
+  padding: 6px 10px;
+  text-align: left;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--text3);
+  border-bottom: 1px solid var(--border);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+.data-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(180,155,90,0.05);
+  color: var(--text);
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: var(--gold-dim); }
+.empty-row { color: var(--text3); font-style: italic; text-align: center; padding: 20px !important; }
+
+/* ── SESSION FLOW ───────────────────────────── */
+.session-flow {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.session-block {
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 10px;
+  text-align: center;
+  transition: all 0.2s;
+}
+.session-block.current {
+  border-color: var(--gold);
+  background: var(--gold-dim);
+}
+.session-block-name { font-size: 11px; font-weight: 500; color: var(--white); margin-bottom: 2px; }
+.session-block-time { font-size: 9px; color: var(--text2); font-family: 'DM Mono', monospace; margin-bottom: 4px; }
+.session-vol { font-size: 8px; letter-spacing: 0.08em; text-transform: uppercase; }
+.vol-high { color: var(--green2); }
+.vol-med  { color: var(--amber2); }
+.vol-low  { color: var(--text3); }
+
+/* ── CHECK ROWS ─────────────────────────────── */
+.check-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(180,155,90,0.05);
+  font-size: 11px;
+}
+.check-row:last-child { border-bottom: none; }
+.check-label { color: var(--text2); font-size: 11px; }
+.check-sub   { font-size: 9px; color: var(--text3); font-family: 'DM Mono', monospace; }
+.check-pass  { color: var(--green2); font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.06em; }
+.check-fail  { color: var(--red2); font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.06em; }
+
+/* ── GRADE RING ─────────────────────────────── */
+.grade-display {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 16px;
+}
+.grade-ring {
+  width: 80px; height: 80px; border-radius: 50%;
+  border: 2px solid var(--gold);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: var(--gold-dim);
+  flex-shrink: 0;
+}
+.grade-ring-val { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 700; color: var(--gold); line-height: 1; }
+.grade-ring-lbl { font-size: 8px; color: var(--text2); letter-spacing: 0.1em; text-transform: uppercase; }
+.grade-score-big { font-family: 'Cormorant Garamond', serif; font-size: 42px; font-weight: 700; color: var(--white); line-height: 1; }
+.grade-score-sub { font-size: 11px; color: var(--text2); }
+
+.grade-breakdown { display: flex; flex-direction: column; gap: 4px; }
+.grade-bar-row { display: flex; align-items: center; gap: 8px; font-size: 10px; font-family: 'DM Mono', monospace; }
+.grade-bar-label { width: 80px; color: var(--text2); }
+.grade-bar-track { flex: 1; height: 3px; background: var(--navy5); border-radius: 2px; overflow: hidden; }
+.grade-bar-fill  { height: 100%; border-radius: 2px; background: var(--gold); }
+.grade-bar-val   { width: 40px; text-align: right; color: var(--gold2); }
+
+/* ── FLAG ROWS ──────────────────────────────── */
+.flag-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  margin-bottom: 6px;
+  transition: all 0.2s;
+}
+.flag-row.active-flag { border-color: var(--red2); background: var(--red-dim); }
+.flag-name  { font-size: 11px; color: var(--white); font-weight: 500; }
+.flag-sev   { font-size: 9px; color: var(--text2); font-family: 'DM Mono', monospace; letter-spacing: 0.06em; }
+.flag-status { font-size: 9px; font-family: 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 8px; border-radius: 2px; }
+.flag-inactive { color: var(--text3); background: rgba(255,255,255,0.03); border: 1px solid var(--border); }
+.flag-active-badge { color: var(--red2); background: var(--red-dim); border: 1px solid rgba(217,80,64,0.3); }
+
+/* ── KILL SWITCH ────────────────────────────── */
+.kill-switch-btn {
+  width: 100%;
+  padding: 12px;
+  border-radius: 3px;
+  border: 1px solid var(--red2);
+  background: var(--red-dim);
+  color: var(--red2);
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 12px;
+}
+.kill-switch-btn:hover { background: rgba(176,50,40,0.25); }
+.kill-switch-btn.armed { background: var(--red2); color: var(--white); }
+
+.protection-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 3px;
+  margin-bottom: 12px;
+  font-size: 11px;
+  font-family: 'DM Mono', monospace;
+}
+.protected { background: var(--green-dim); border: 1px solid rgba(31,143,94,0.3); color: var(--green2); }
+.suspended { background: var(--red-dim);   border: 1px solid rgba(176,50,40,0.3);   color: var(--red2); }
+
+/* ── EXECUTION PANEL ────────────────────────── */
+.exec-btn {
+  padding: 11px 20px;
+  border-radius: 3px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid;
+}
+.exec-btn-buy  { background: var(--green-dim); border-color: var(--green2); color: var(--green2); }
+.exec-btn-buy:hover { background: rgba(31,143,94,0.25); }
+.exec-btn-sell { background: var(--red-dim); border-color: var(--red2); color: var(--red2); }
+.exec-btn-sell:hover { background: rgba(176,50,40,0.25); }
+.exec-btn-neutral { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+.exec-btn-neutral:hover { background: var(--gold-glow); }
+
+.size-selector { display: flex; gap: 6px; margin-bottom: 12px; }
+.size-btn {
+  flex: 1; padding: 7px; border-radius: 3px;
+  border: 1px solid var(--border); background: transparent;
+  color: var(--text2); font-family: 'DM Mono', monospace; font-size: 10px;
+  cursor: pointer; text-align: center; transition: all 0.15s;
+}
+.size-btn:hover { border-color: var(--border2); color: var(--text); }
+.size-btn.active { border-color: var(--gold); color: var(--gold); background: var(--gold-dim); }
+
+.instrument-selector { display: flex; gap: 6px; margin-bottom: 12px; }
+.inst-btn {
+  padding: 6px 12px; border-radius: 3px;
+  border: 1px solid var(--border); background: transparent;
+  color: var(--text2); font-family: 'DM Mono', monospace; font-size: 11px;
+  cursor: pointer; transition: all 0.15s;
+}
+.inst-btn:hover { border-color: var(--border2); color: var(--text); }
+.inst-btn.active { border-color: var(--gold); color: var(--gold); background: var(--gold-dim); }
+
+/* ── SIGNAL CARDS ───────────────────────────── */
+.signal-cards { display: flex; flex-direction: column; gap: 8px; }
+.signal-card {
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 10px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: border-color 0.2s;
+}
+.signal-card:hover { border-color: var(--border2); }
+.signal-card-left { display: flex; flex-direction: column; gap: 2px; }
+.signal-type { font-size: 9px; color: var(--text2); font-family: 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; }
+.signal-pair { font-size: 13px; font-weight: 500; color: var(--white); }
+.signal-price { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--gold2); }
+.signal-conf { font-size: 9px; font-family: 'DM Mono', monospace; letter-spacing: 0.06em; }
+.conf-high { color: var(--green2); }
+.conf-med  { color: var(--amber2); }
+.signal-dir {
+  font-size: 10px; font-family: 'DM Mono', monospace; letter-spacing: 0.08em;
+  padding: 3px 10px; border-radius: 2px;
+}
+.dir-bull { background: var(--green-dim); color: var(--green2); border: 1px solid rgba(31,143,94,0.25); }
+.dir-bear { background: var(--red-dim);   color: var(--red2);   border: 1px solid rgba(176,50,40,0.25); }
+
+/* ── JOURNAL ────────────────────────────────── */
+.journal-entry {
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+.journal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--navy3);
+  border-bottom: 1px solid var(--border);
+}
+.journal-date { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--white); }
+.journal-session { font-size: 9px; color: var(--text2); font-family: 'DM Mono', monospace; }
+.journal-pnl { font-family: 'DM Mono', monospace; font-size: 14px; font-weight: 500; }
+.journal-body { padding: 10px 14px; display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+.journal-stat { display: flex; flex-direction: column; gap: 2px; }
+.journal-stat-label { font-size: 9px; color: var(--text2); font-family: 'DM Mono', monospace; }
+.journal-stat-val { font-size: 12px; color: var(--white); font-family: 'DM Mono', monospace; }
+
+/* ── PERF CARDS ─────────────────────────────── */
+.perf-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 16px; }
+.perf-card {
+  background: var(--navy3);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 12px;
+}
+.perf-label { font-size: 9px; color: var(--text2); font-family: 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+.perf-val   { font-size: 20px; font-family: 'Cormorant Garamond', serif; font-weight: 600; color: var(--white); }
+.perf-delta { font-size: 9px; font-family: 'DM Mono', monospace; }
+
+/* ── AGENT PIPELINE TAB ─────────────────────── */
+.pipeline-layout {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 1px;
+  background: var(--border);
+  min-height: calc(100vh - 52px);
+}
+
+.pipeline-main { background: var(--navy); padding: 24px; overflow-y: auto; }
+.pipeline-sidebar { background: var(--navy2); padding: 20px 16px; overflow-y: auto; }
+
+.pipe-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--gold2);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.pipe-title::after { content: ''; flex:1; height:1px; background: var(--border); }
+
+.pipe-run-btn {
+  background: var(--gold-dim);
+  border: 1px solid var(--gold);
+  border-radius: 3px;
+  padding: 10px 24px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 20px;
+}
+.pipe-run-btn:hover { background: var(--gold-glow); }
+.pipe-run-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.arch-grid { display: flex; flex-direction: column; gap: 6px; }
+
+.arch-tier-row { display: flex; gap: 6px; }
+.tier-tag {
+  width: 28px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 8px; font-family: 'DM Mono', monospace;
+  color: var(--text3); letter-spacing: 0.1em; text-transform: uppercase;
+}
+
+.arch-node {
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 10px 12px;
+  position: relative;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: var(--navy2);
+  overflow: hidden;
+}
+.arch-node::before {
+  content: '';
+  position: absolute; top: 0; left: 0;
+  width: 2px; height: 100%;
+  background: transparent;
+  transition: background 0.2s;
+}
+.arch-node:hover { border-color: var(--border2); }
+.arch-node:hover::before { background: var(--gold); }
+
+.arch-node.node-running {
+  border-color: var(--amber2);
+  animation: noderun 0.8s ease-in-out infinite alternate;
+}
+.arch-node.node-done { border-color: rgba(31,143,94,0.4); }
+.arch-node.node-done::before { background: var(--green2); }
+
+@keyframes noderun {
+  from { box-shadow: none; }
+  to   { box-shadow: 0 0 14px rgba(192,120,24,0.15); }
+}
+
+.arch-node-name { font-size: 11px; font-weight: 500; color: var(--white); margin-bottom: 2px; }
+.arch-node-sub  { font-size: 9px; color: var(--text2); font-family: 'DM Mono', monospace; line-height: 1.4; }
+.arch-node-st   {
+  position: absolute; top: 8px; right: 8px;
+  font-size: 8px; font-family: 'DM Mono', monospace;
+  color: var(--text3); letter-spacing: 0.06em;
+}
+.arch-node.node-running .arch-node-st { color: var(--amber2); }
+.arch-node.node-done    .arch-node-st { color: var(--green2); }
+
+.arch-divider {
+  display: flex; align-items: center; gap: 10px;
+  color: var(--text3); font-size: 9px; font-family: 'DM Mono', monospace;
+  letter-spacing: 0.08em; padding: 4px 0;
+}
+.arch-divider::before, .arch-divider::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+
+/* Agent dot sidebar */
+.agent-dot-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 0; border-bottom: 1px solid rgba(180,155,90,0.04);
+  font-size: 10px; font-family: 'DM Mono', monospace;
+}
+.agent-dot-row:last-child { border-bottom: none; }
+.a-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; background: var(--text3); transition: background 0.3s; }
+.a-dot.running { background: var(--amber2); animation: dotblink 0.6s infinite; }
+.a-dot.done    { background: var(--green2); }
+.a-dot.error   { background: var(--red2); }
+@keyframes dotblink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+.a-name { flex:1; color: var(--text2); }
+.a-ms   { color: var(--text3); font-size: 9px; }
+
+/* Signal result card */
+.result-card {
+  background: var(--navy3);
+  border: 1px solid var(--border2);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.result-header {
+  background: var(--gold-dim);
+  border-bottom: 1px solid var(--border2);
+  padding: 8px 12px;
+  font-size: 9px; font-family: 'DM Mono', monospace;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--gold); display: flex; justify-content: space-between;
+}
+.result-rec {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px; font-weight: 700; line-height: 1;
+  padding: 12px;
+}
+.r-trade { color: var(--green2); }
+.r-wait  { color: var(--amber2); }
+.r-aside { color: var(--red2); }
+.r-idle  { color: var(--text3); }
+
+.result-row {
+  display: flex; justify-content: space-between;
+  padding: 5px 12px; border-top: 1px solid var(--border);
+  font-size: 10px; font-family: 'DM Mono', monospace;
+}
+.result-key { color: var(--text2); }
+.result-val { color: var(--white); }
+.result-val.bull { color: var(--green2); }
+.result-val.bear { color: var(--red2); }
+.result-val.gold { color: var(--gold2); }
+.result-val.warn { color: var(--amber2); }
+
+.score-track {
+  height: 3px; background: var(--navy5);
+  margin: 8px 12px; border-radius: 2px; overflow: hidden;
+}
+.score-fill-bar { height: 100%; border-radius: 2px; transition: width 1s ease; }
+
+/* exec log */
+.exec-log-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 4px 0; border-bottom: 1px solid rgba(180,155,90,0.04);
+  font-size: 9px; font-family: 'DM Mono', monospace;
+}
+.exec-log-row:last-child { border-bottom: none; }
+.el-dot { width: 4px; height: 4px; border-radius: 50%; flex-shrink: 0; }
+.el-name { flex:1; color: var(--text2); }
+.el-ms   { color: var(--text3); }
+
+/* ── UTIL ───────────────────────────────────── */
+.section-note {
+  font-size: 11px; color: var(--text2); line-height: 1.6;
+  padding: 10px 12px;
+  background: var(--navy3);
+  border-left: 2px solid var(--gold);
+  border-radius: 0 3px 3px 0;
+  margin-top: 10px;
+}
+.inline-badge {
+  display: inline-block; font-size: 9px; font-family: 'DM Mono', monospace;
+  letter-spacing: 0.06em; padding: 2px 8px; border-radius: 2px;
+}
+.ib-green  { background: var(--green-dim); color: var(--green2); border: 1px solid rgba(31,143,94,0.25); }
+.ib-red    { background: var(--red-dim);   color: var(--red2);   border: 1px solid rgba(176,50,40,0.25); }
+.ib-amber  { background: var(--amber-dim); color: var(--amber2); border: 1px solid rgba(192,120,24,0.25); }
+.ib-gold   { background: var(--gold-dim);  color: var(--gold2);  border: 1px solid rgba(201,168,76,0.25); }
+.ib-blue   { background: rgba(58,130,212,0.1); color: var(--blue2); border: 1px solid rgba(58,130,212,0.25); }
+.ib-gray   { background: rgba(255,255,255,0.04); color: var(--text2); border: 1px solid var(--border); }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:translateY(0)} }
+.ani { animation: fadeUp 0.35s ease forwards; }
+
+.footer {
+  border-top: 1px solid var(--border);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--text3);
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.06em;
+  background: var(--navy2);
+}
+</style>
+</head>
+<body>
+
+<!-- ── TOPBAR ──────────────────────────────────────────────── -->
+<div class="topbar">
+  <div class="logo-block">
+    <span class="logo-aic">AIC</span>
+    <span class="logo-sub">Alvarado Investment Corp</span>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('dashboard', this)">Dashboard</button>
+    <button class="nav-tab" onclick="showPage('pipeline', this)">Agent Pipeline</button>
+    <button class="nav-tab" onclick="showPage('journal', this)">Journal</button>
+    <button class="nav-tab" onclick="showPage('protection', this)">Protection</button>
+  </div>
+
+  <div class="topbar-right">
+    <div class="live-badge"><div class="live-dot"></div>OANDA Live</div>
+    <div class="ticker-row" id="ticker-row">
+      <div class="ticker-item">
+        <span class="ticker-pair">EUR/USD</span>
+        <span class="ticker-price" id="t-eurusd">1.0842</span>
+        <span class="ticker-chg up" id="tc-eurusd">+0.11%</span>
+      </div>
+      <div class="ticker-item">
+        <span class="ticker-pair">GBP/USD</span>
+        <span class="ticker-price" id="t-gbpusd">1.2641</span>
+        <span class="ticker-chg dn" id="tc-gbpusd">-0.06%</span>
+      </div>
+      <div class="ticker-item">
+        <span class="ticker-pair">USD/JPY</span>
+        <span class="ticker-price" id="t-usdjpy">149.82</span>
+        <span class="ticker-chg up" id="tc-usdjpy">+0.16%</span>
+      </div>
+    </div>
+    <div class="clock-wrap">
+      <div class="clock-time" id="clock">--:--:--</div>
+      <div class="clock-session" id="sess-lbl">— GMT</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- PAGE: DASHBOARD                                           -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="page active" id="page-dashboard">
+
+  <!-- Stat strip -->
+  <div class="stat-strip">
+    <div class="stat-cell">
+      <span class="stat-label">OANDA Balance</span>
+      <span class="stat-value" id="s-balance">$0.00</span>
+      <span class="stat-badge badge-live">PRACTICE ACCOUNT</span>
+    </div>
+    <div class="stat-cell">
+      <span class="stat-label">Open Positions</span>
+      <span class="stat-value" id="s-positions">0</span>
+      <span class="stat-badge badge-live">LIVE FEED</span>
+    </div>
+    <div class="stat-cell">
+      <span class="stat-label">Current P&L</span>
+      <span class="stat-value" id="s-pnl">$0.00</span>
+      <span class="stat-badge badge-live">UNREALISED</span>
+    </div>
+    <div class="stat-cell">
+      <span class="stat-label">Total Units</span>
+      <span class="stat-value" id="s-units">0</span>
+      <span class="stat-badge badge-aggr">AGGRESSIVE MODE</span>
+    </div>
+    <div class="stat-cell">
+      <span class="stat-label">Inst. Grade</span>
+      <span class="stat-value" id="s-grade" style="color:var(--gold)">A+</span>
+      <span class="stat-badge" style="color:var(--gold2)">105 / 100</span>
+    </div>
+    <div class="stat-cell">
+      <span class="stat-label">Position Cap</span>
+      <span class="stat-value">≤5</span>
+      <span class="stat-badge badge-guard">GUARDRAIL ACTIVE</span>
+    </div>
+  </div>
+
+  <!-- Active positions -->
+  <div class="section-grid-full panel">
+    <div class="panel-title">Active Positions</div>
+    <table class="data-table" id="positions-table">
+      <thead>
+        <tr>
+          <th>Instrument</th><th>Units</th><th>Entry</th>
+          <th>Current</th><th>P&L</th><th>Grade</th><th>Status</th><th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="positions-body">
+        <tr><td class="empty-row" colspan="8">No active positions — system ready</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 3-col grid -->
+  <div class="section-grid">
+
+    <!-- Session flow -->
+    <div class="panel">
+      <div class="panel-title">Market Session Flow</div>
+      <div class="session-flow">
+        <div class="session-block" id="sess-asia">
+          <div class="session-block-name">Asia</div>
+          <div class="session-block-time">19:00–04:00 EST</div>
+          <div class="session-vol vol-low">Low Vol</div>
+        </div>
+        <div class="session-block" id="sess-london">
+          <div class="session-block-name">London</div>
+          <div class="session-block-time">03:00–12:00 EST</div>
+          <div class="session-vol vol-high">High Vol</div>
+        </div>
+        <div class="session-block" id="sess-overlap">
+          <div class="session-block-name">Overlap</div>
+          <div class="session-block-time">08:00–12:00 EST</div>
+          <div class="session-vol vol-high">Peak Vol</div>
+        </div>
+        <div class="session-block" id="sess-ny">
+          <div class="session-block-name">New York</div>
+          <div class="session-block-time">08:00–17:00 EST</div>
+          <div class="session-vol vol-high">High Vol</div>
+        </div>
+      </div>
+      <div class="section-note" id="sess-note">High probability trading window. London-NY overlap provides maximum liquidity and institutional participation.</div>
+    </div>
+
+    <!-- Pre-trade analysis -->
+    <div class="panel">
+      <div class="panel-title">Pre-Trade Analysis</div>
+      <div class="check-row">
+        <div><div class="check-label">News Impact</div><div class="check-sub">Economic calendar</div></div>
+        <span class="inline-badge ib-green">NEUTRAL</span>
+      </div>
+      <div class="check-row">
+        <div><div class="check-label">HTF Bias</div><div class="check-sub">Daily & Weekly</div></div>
+        <span class="inline-badge ib-green">BULLISH</span>
+      </div>
+      <div class="check-row">
+        <div><div class="check-label">Market Conditions</div><div class="check-sub">H4 regime</div></div>
+        <span class="inline-badge ib-gold">TRENDING</span>
+      </div>
+      <div class="check-row">
+        <div><div class="check-label">Volatility</div><div class="check-sub">ATR vs 20-day avg</div></div>
+        <span class="inline-badge ib-green">NORMAL</span>
+      </div>
+      <div class="check-row">
+        <div><div class="check-label">Correlation</div><div class="check-sub">Cross-pair alignment</div></div>
+        <span class="inline-badge ib-green">POSITIVE</span>
+      </div>
+      <div class="section-note" style="margin-top:12px">All pre-trade checks passed — green light for execution.</div>
+    </div>
+
+    <!-- Liquidity & Structure -->
+    <div class="panel">
+      <div class="panel-title">Liquidity & Structure</div>
+      <div class="check-row">
+        <div><div class="check-label">Above Market</div><div class="check-sub">Liquidity events</div></div>
+        <span class="inline-badge ib-amber">3 DETECTED</span>
+      </div>
+      <div class="check-row">
+        <div><div class="check-label">Below Market</div><div class="check-sub">Liquidity events</div></div>
+        <span class="inline-badge ib-amber">2 DETECTED</span>
+      </div>
+      <div class="check-row">
+        <div><div class="check-label">Recent Sweep</div><div class="check-sub">Last confirmed grab</div></div>
+        <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--gold2)">1.0850</span>
+      </div>
+      <div class="check-row">
+        <div><div class="check-label">BOS Confirmed</div><div class="check-sub">Break of structure</div></div>
+        <span class="inline-badge ib-green">YES</span>
+      </div>
+      <div class="check-row">
+        <div><div class="check-label">CHoCH</div><div class="check-sub">Change of character</div></div>
+        <span class="inline-badge ib-green">BULLISH</span>
+      </div>
+      <div class="check-row">
+        <div><div class="check-label">Market Structure</div></div>
+        <span class="inline-badge ib-green">UPTREND</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active signals + Indicators -->
+  <div class="section-grid-2">
+
+    <div class="panel">
+      <div class="panel-title">Active Signals</div>
+      <div class="signal-cards">
+        <div class="signal-card">
+          <div class="signal-card-left">
+            <span class="signal-type">Liquidity Grab</span>
+            <span class="signal-pair">EUR/USD</span>
+            <span class="signal-price">1.0850</span>
+            <span class="signal-conf conf-high">HIGH CONFIDENCE</span>
+          </div>
+          <div class="signal-dir dir-bull">BULLISH</div>
+        </div>
+        <div class="signal-card">
+          <div class="signal-card-left">
+            <span class="signal-type">Break of Structure</span>
+            <span class="signal-pair">GBP/USD</span>
+            <span class="signal-price">1.2750</span>
+            <span class="signal-conf conf-high">HIGH CONFIDENCE</span>
+          </div>
+          <div class="signal-dir dir-bull">BULLISH</div>
+        </div>
+        <div class="signal-card">
+          <div class="signal-card-left">
+            <span class="signal-type">Order Block</span>
+            <span class="signal-pair">USD/JPY</span>
+            <span class="signal-price">151.50</span>
+            <span class="signal-conf conf-med">MEDIUM CONFIDENCE</span>
+          </div>
+          <div class="signal-dir dir-bear">BEARISH</div>
+        </div>
+        <div class="signal-card">
+          <div class="signal-card-left">
+            <span class="signal-type">Fair Value Gap</span>
+            <span class="signal-pair">AUD/USD</span>
+            <span class="signal-price">0.6550</span>
+            <span class="signal-conf conf-med">MEDIUM CONFIDENCE</span>
+          </div>
+          <div class="signal-dir dir-bear">BEARISH</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Technical Indicators</div>
+      <div class="check-row">
+        <div><div class="check-label">RSI Divergence</div><div class="check-sub">H1 · Bullish</div></div>
+        <span class="inline-badge ib-green">CONFIRMED</span>
+      </div>
+      <div class="check-row">
+        <div><div class="check-label">SMA Alignment</div><div class="check-sub">H4 · Bullish</div></div>
+        <span class="inline-badge ib-green">CONFIRMED</span>
+      </div>
+      <div class="check-row">
+        <div><div class="check-label">Bollinger Context</div><div class="check-sub">Daily · Upper Band</div></div>
+        <span class="inline-badge ib-gray">NEUTRAL</span>
+      </div>
+      <div class="check-row">
+        <div><div class="check-label">MACD Histogram</div><div class="check-sub">H1 · Positive</div></div>
+        <span class="inline-badge ib-green">CONFIRMED</span>
+      </div>
+      <div class="check-row">
+        <div><div class="check-label">Volume Profile</div><div class="check-sub">Daily · High Node</div></div>
+        <span class="inline-badge ib-green">CONFIRMED</span>
+      </div>
+      <div class="check-row">
+        <div><div class="check-label">Market Structure</div><div class="check-sub">All timeframes</div></div>
+        <span class="inline-badge ib-green">UPTREND</span>
+      </div>
+      <div style="margin-top:12px">
+        <div class="panel-title" style="margin-bottom:8px">Timeframe Convergence</div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap">
+          <span class="inline-badge ib-green">M5 ↗</span>
+          <span class="inline-badge ib-green">M15 ↗</span>
+          <span class="inline-badge ib-green">H1 ↗</span>
+          <span class="inline-badge ib-green">H4 ↗</span>
+          <span class="inline-badge ib-green">D ↗</span>
+          <span class="inline-badge ib-green">W ↗</span>
+        </div>
+        <div class="section-note" style="margin-top:8px">Perfect convergence — all timeframes aligned bullish. Signal strength 92%.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grade + Decision + Execution -->
+  <div class="section-grid">
+
+    <!-- Grade -->
+    <div class="panel">
+      <div class="panel-title">Institutional Grade</div>
+      <div class="grade-display">
+        <div class="grade-ring">
+          <div class="grade-ring-val">A+</div>
+          <div class="grade-ring-lbl">Grade</div>
+        </div>
+        <div>
+          <div class="grade-score-big">105</div>
+          <div class="grade-score-sub">/ 100 · Exceptional setup</div>
+        </div>
+      </div>
+      <div class="grade-breakdown">
+        <div class="grade-bar-row">
+          <span class="grade-bar-label">HTF Alignment</span>
+          <div class="grade-bar-track"><div class="grade-bar-fill" style="width:100%"></div></div>
+          <span class="grade-bar-val">25/25</span>
+        </div>
+        <div class="grade-bar-row">
+          <span class="grade-bar-label">Liquidity</span>
+          <div class="grade-bar-track"><div class="grade-bar-fill" style="width:100%"></div></div>
+          <span class="grade-bar-val">25/25</span>
+        </div>
+        <div class="grade-bar-row">
+          <span class="grade-bar-label">Structure</span>
+          <div class="grade-bar-track"><div class="grade-bar-fill" style="width:100%"></div></div>
+          <span class="grade-bar-val">25/25</span>
+        </div>
+        <div class="grade-bar-row">
+          <span class="grade-bar-label">Indicators</span>
+          <div class="grade-bar-track"><div class="grade-bar-fill" style="width:100%"></div></div>
+          <span class="grade-bar-val">20/20</span>
+        </div>
+        <div class="grade-bar-row">
+          <span class="grade-bar-label">News</span>
+          <div class="grade-bar-track"><div class="grade-bar-fill" style="width:100%"></div></div>
+          <span class="grade-bar-val">10/10</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Decision Checklist -->
+    <div class="panel">
+      <div class="panel-title">Decision Checklist <span style="margin-left:auto;color:var(--green2);font-size:10px">10/10 PASS</span></div>
+      <div class="check-row"><div class="check-label">HTF Bias</div><span class="check-pass">PASS</span></div>
+      <div class="check-row"><div class="check-label">Market Conditions</div><span class="check-pass">PASS</span></div>
+      <div class="check-row"><div class="check-label">Liquidity Events</div><span class="check-pass">PASS</span></div>
+      <div class="check-row"><div class="check-label">Structure Signals</div><span class="check-pass">PASS</span></div>
+      <div class="check-row"><div class="check-label">Indicator Convergence</div><span class="check-pass">PASS</span></div>
+      <div class="check-row"><div class="check-label">News Impact</div><span class="check-pass">PASS</span></div>
+      <div class="check-row"><div class="check-label">Session Timing</div><span class="check-pass">PASS</span></div>
+      <div class="check-row"><div class="check-label">Risk / Reward (≥1:2)</div><span class="check-pass">PASS</span></div>
+      <div class="check-row"><div class="check-label">Position Size</div><span class="check-pass">PASS</span></div>
+      <div class="check-row"><div class="check-label">No-Trade Flags</div><span class="check-pass">PASS</span></div>
+      <div class="section-note" style="margin-top:10px">"No confirmation = no trade" · All 10 checks must pass.</div>
+    </div>
+
+    <!-- Execution Panel -->
+    <div class="panel">
+      <div class="panel-title">Execution Panel</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div>
+          <div style="font-size:9px;color:var(--text2);font-family:'DM Mono',monospace;letter-spacing:0.08em;text-transform:uppercase">Trading Status</div>
+          <div class="inline-badge ib-green" style="margin-top:4px">ACTIVE</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="exec-btn exec-btn-neutral" onclick="toggleTrading()">Pause</button>
+        </div>
+      </div>
+
+      <div style="font-size:9px;color:var(--text2);font-family:'DM Mono',monospace;letter-spacing:0.08em;margin-bottom:6px;text-transform:uppercase">Instrument</div>
+      <div class="instrument-selector">
+        <button class="inst-btn active" onclick="selectInst('EUR/USD',this)">EUR/USD</button>
+        <button class="inst-btn" onclick="selectInst('GBP/USD',this)">GBP/USD</button>
+        <button class="inst-btn" onclick="selectInst('USD/JPY',this)">USD/JPY</button>
+      </div>
+
+      <div style="font-size:9px;color:var(--text2);font-family:'DM Mono',monospace;letter-spacing:0.08em;margin-bottom:6px;text-transform:uppercase">Size (Aggressive Mode)</div>
+      <div class="size-selector">
+        <button class="size-btn" onclick="selectSize('B',25000,this)">B — 25K</button>
+        <button class="size-btn" onclick="selectSize('A',50000,this)">A — 50K</button>
+        <button class="size-btn active" onclick="selectSize('A+',100000,this)">A+ — 100K</button>
+      </div>
+
+      <div style="background:var(--navy3);border:1px solid var(--border);border-radius:3px;padding:10px 12px;margin-bottom:12px;font-family:'DM Mono',monospace;font-size:11px">
+        <div class="check-row" style="padding:3px 0"><span class="check-label">Instrument</span><span id="exec-inst" style="color:var(--white)">EUR/USD</span></div>
+        <div class="check-row" style="padding:3px 0"><span class="check-label">Grade</span><span style="color:var(--gold2)">A+</span></div>
+        <div class="check-row" style="padding:3px 0"><span class="check-label">Units</span><span id="exec-units" style="color:var(--white)">100,000</span></div>
+        <div class="check-row" style="padding:3px 0"><span class="check-label">Cooldown</span><span class="inline-badge ib-green" style="font-size:8px">READY</span></div>
+      </div>
+
+      <div style="display:flex;gap:6px">
+        <button class="exec-btn exec-btn-buy" style="flex:1" onclick="executeTrade('BUY')">Execute BUY</button>
+        <button class="exec-btn exec-btn-sell" style="flex:1" onclick="executeTrade('SELL')">Execute SELL</button>
+      </div>
+      <div id="exec-status" style="margin-top:8px;font-size:10px;color:var(--text2);font-family:'DM Mono',monospace">Ready.</div>
+    </div>
+  </div>
+
+  <!-- No-trade flags -->
+  <div class="section-grid-full panel">
+    <div class="panel-title">No-Trade Flags <span style="margin-left:auto;color:var(--green2);font-size:10px">ALL CLEAR · 0 ACTIVE</span></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="flag-row"><div><div class="flag-name">High-Impact News</div><div class="flag-sev">HIGH SEVERITY · &lt;30min window</div></div><span class="flag-status flag-inactive">INACTIVE</span></div>
+      <div class="flag-row"><div><div class="flag-name">Low Liquidity Session</div><div class="flag-sev">MEDIUM SEVERITY · Asia / Dead Zone</div></div><span class="flag-status flag-inactive">INACTIVE</span></div>
+      <div class="flag-row"><div><div class="flag-name">Volatility Spike</div><div class="flag-sev">HIGH SEVERITY · ATR &gt;150% avg</div></div><span class="flag-status flag-inactive">INACTIVE</span></div>
+      <div class="flag-row"><div><div class="flag-name">Correlation Breakdown</div><div class="flag-sev">MEDIUM SEVERITY</div></div><span class="flag-status flag-inactive">INACTIVE</span></div>
+      <div class="flag-row"><div><div class="flag-name">Kill Switch Active</div><div class="flag-sev">CRITICAL · After consecutive losses</div></div><span class="flag-status flag-inactive">INACTIVE</span></div>
+      <div class="flag-row"><div><div class="flag-name">Grade B or Below</div><div class="flag-sev">HIGH SEVERITY · Score &lt;85/100</div></div><span class="flag-status flag-inactive">INACTIVE</span></div>
+      <div class="flag-row"><div><div class="flag-name">Daily Risk Exceeded</div><div class="flag-sev">CRITICAL · 2% drawdown limit</div></div><span class="flag-status flag-inactive">INACTIVE</span></div>
+      <div class="flag-row"><div><div class="flag-name">Technical Failure</div><div class="flag-sev">CRITICAL · API / connectivity</div></div><span class="flag-status flag-inactive">INACTIVE</span></div>
+    </div>
+  </div>
+
+</div><!-- end page-dashboard -->
+
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- PAGE: AGENT PIPELINE                                      -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-pipeline">
+  <div class="pipeline-layout">
+
+    <div class="pipeline-main">
+      <div class="pipe-title">AIC — 8-Agent Trading Pipeline</div>
+      <button class="pipe-run-btn" id="pipe-btn" onclick="runPipeline()">▶ Run Full Analysis</button>
+
+      <div class="arch-grid">
+
+        <div class="arch-tier-row">
+          <div class="tier-tag"></div>
+          <div class="arch-node" id="an-data">
+            <div class="arch-node-name">TradingView Data Layer</div>
+            <div class="arch-node-sub">EUR/USD · GBP/USD · USD/JPY · Live OHLCV · RSI(14) · BB(20,2) · Volume · ATR · Key Levels</div>
+            <div class="arch-node-st" id="as-data">STANDBY</div>
+          </div>
+        </div>
+
+        <div class="arch-divider">▼ webhook fires at London / NY open · volume spike &gt;1.5×</div>
+
+        <div class="arch-tier-row">
+          <div class="tier-tag"></div>
+          <div class="arch-node" id="an-orch" style="border-color:rgba(201,168,76,0.25)">
+            <div class="arch-node-name" style="color:var(--gold2)">AIC — Chief of Staff (Master Orchestrator)</div>
+            <div class="arch-node-sub">Spawns all 8 agents · tier sequencing · aggregates signals · emits bias · responds &lt;1s async</div>
+            <div class="arch-node-st" id="as-orch">STANDBY</div>
+          </div>
+        </div>
+
+        <div class="arch-divider">▼ tier 1 — environment (parallel)</div>
+
+        <div class="arch-tier-row">
+          <div class="tier-tag" style="color:var(--blue2)">T1</div>
+          <div class="arch-node" id="an-session" style="border-color:rgba(58,130,212,0.15)">
+            <div class="arch-node-name">Session Monitor</div>
+            <div class="arch-node-sub">London · NY · Overlap · Asian · Sweep window flag &lt;30min of open</div>
+            <div class="arch-node-st" id="as-session">IDLE</div>
+          </div>
+          <div class="arch-node" id="an-news" style="border-color:rgba(58,130,212,0.15)">
+            <div class="arch-node-name">News Sentinel</div>
+            <div class="arch-node-sub">NFP · CPI · FOMC · Rate decisions · HIGH impact = STAND ASIDE</div>
+            <div class="arch-node-st" id="as-news">IDLE</div>
+          </div>
+        </div>
+
+        <div class="arch-divider">▼ tier 2 — core analysis (parallel)</div>
+
+        <div class="arch-tier-row">
+          <div class="tier-tag" style="color:var(--green2)">T2</div>
+          <div class="arch-node" id="an-regime" style="border-color:rgba(31,143,94,0.15)">
+            <div class="arch-node-name">Regime Classifier</div>
+            <div class="arch-node-sub">RSI + BB + Volume + Sweep Detection · Trending vs Ranging · Squeeze alert</div>
+            <div class="arch-node-st" id="as-regime">IDLE</div>
+          </div>
+          <div class="arch-node" id="an-structure" style="border-color:rgba(31,143,94,0.15)">
+            <div class="arch-node-name">Structure Analyst</div>
+            <div class="arch-node-sub">HH/HL · LH/LL · S/R Levels · Equal Highs/Lows · Liquidity pools</div>
+            <div class="arch-node-st" id="as-structure">IDLE</div>
+          </div>
+          <div class="arch-node" id="an-bias" style="border-color:rgba(31,143,94,0.15)">
+            <div class="arch-node-name">Bias Detector</div>
+            <div class="arch-node-sub">EMA20/50 stack · MACD histogram · Bull / Bear / Neutral</div>
+            <div class="arch-node-st" id="as-bias">IDLE</div>
+          </div>
+          <div class="arch-node" id="an-volume" style="border-color:rgba(31,143,94,0.15)">
+            <div class="arch-node-name">Volume Analyst</div>
+            <div class="arch-node-sub">Trend confirmation · Sweep volume discount · VWAP position</div>
+            <div class="arch-node-st" id="as-volume">IDLE</div>
+          </div>
+        </div>
+
+        <div class="arch-divider">▼ tier 3 — execution (parallel)</div>
+
+        <div class="arch-tier-row">
+          <div class="tier-tag" style="color:var(--amber2)">T3</div>
+          <div class="arch-node" id="an-entry" style="border-color:rgba(192,120,24,0.15)">
+            <div class="arch-node-name">Entry/Exit Timer</div>
+            <div class="arch-node-sub">Pullback · Band touch · Sweep fade · SL/TP/R:R calculation</div>
+            <div class="arch-node-st" id="as-entry">IDLE</div>
+          </div>
+          <div class="arch-node" id="an-risk" style="border-color:rgba(192,120,24,0.15)">
+            <div class="arch-node-name">Risk Manager</div>
+            <div class="arch-node-sub">Min R:R 1:1.5 · Position sizing · News risk adjustment · trade_valid gate</div>
+            <div class="arch-node-st" id="as-risk">IDLE</div>
+          </div>
+        </div>
+
+        <div class="arch-divider">▼ aggregation · Regime 35% · Bias 25% · Volume 20% · Structure 10% · Session 10%</div>
+
+        <div class="arch-tier-row">
+          <div class="tier-tag"></div>
+          <div class="arch-node" id="an-agg" style="border-color:rgba(201,168,76,0.15)">
+            <div class="arch-node-name" style="color:var(--gold2)">Signal Aggregator</div>
+            <div class="arch-node-sub">Weighted consensus · Sweep cap (≤45) · News HIGH cap (≤20) · News MEDIUM cap (≤65)</div>
+            <div class="arch-node-st" id="as-agg">IDLE</div>
+          </div>
+        </div>
+
+        <div class="arch-divider">▼ decision</div>
+
+        <div class="arch-tier-row">
+          <div class="tier-tag"></div>
+          <div class="arch-node" id="an-dec" style="border-color:rgba(176,50,40,0.15)">
+            <div class="arch-node-name" style="color:var(--red2)">Decision Engine</div>
+            <div class="arch-node-sub">Score ≥70 + news CLEAR → TRADE · 50–69 → WAIT · &lt;50 / sweep / AMBIGUOUS → STAND ASIDE</div>
+            <div class="arch-node-st" id="as-dec">IDLE</div>
+          </div>
+        </div>
+
+        <div class="arch-divider">▼ outputs</div>
+
+        <div class="arch-tier-row">
+          <div class="tier-tag"></div>
+          <div class="arch-node" id="an-o1" style="border-color:rgba(99,153,34,0.15)">
+            <div class="arch-node-name" style="color:#a8cc70;font-size:10px">Day Type</div>
+            <div class="arch-node-sub" id="o-daytype">—</div>
+          </div>
+          <div class="arch-node" id="an-o2" style="border-color:rgba(99,153,34,0.15)">
+            <div class="arch-node-name" style="color:#a8cc70;font-size:10px">Bias Label</div>
+            <div class="arch-node-sub" id="o-bias">—</div>
+          </div>
+          <div class="arch-node" id="an-o3" style="border-color:rgba(99,153,34,0.15)">
+            <div class="arch-node-name" style="color:#a8cc70;font-size:10px">Entry Zones</div>
+            <div class="arch-node-sub" id="o-entry">—</div>
+          </div>
+          <div class="arch-node" id="an-o4" style="border-color:rgba(99,153,34,0.15)">
+            <div class="arch-node-name" style="color:#a8cc70;font-size:10px">Risk Params</div>
+            <div class="arch-node-sub" id="o-risk">—</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Pipeline sidebar -->
+    <div class="pipeline-sidebar">
+
+      <div style="margin-bottom:16px">
+        <div class="panel-title" style="margin-bottom:10px">Latest Result</div>
+        <div class="result-card">
+          <div class="result-header"><span>AIC Signal</span><span id="res-pair">—</span></div>
+          <div class="result-rec r-idle" id="res-rec">AWAITING</div>
+          <div class="score-track"><div class="score-fill-bar" id="res-score-bar" style="width:0%;background:var(--text3)"></div></div>
+          <div style="font-size:9px;font-family:'DM Mono',monospace;color:var(--text2);padding:2px 12px 8px">Confidence: <span id="res-score">—</span>/100</div>
+          <div class="result-row"><span class="result-key">Regime</span><span class="result-val gold" id="res-regime">—</span></div>
+          <div class="result-row"><span class="result-key">Bias</span><span class="result-val" id="res-bias">—</span></div>
+          <div class="result-row"><span class="result-key">Entry</span><span class="result-val" id="res-entry">—</span></div>
+          <div class="result-row"><span class="result-key">Stop Loss</span><span class="result-val bear" id="res-sl">—</span></div>
+          <div class="result-row"><span class="result-key">Take Profit</span><span class="result-val bull" id="res-tp">—</span></div>
+          <div class="result-row"><span class="result-key">R:R</span><span class="result-val gold" id="res-rr">—</span></div>
+          <div class="result-row"><span class="result-key">News Risk</span><span class="result-val" id="res-news">—</span></div>
+          <div class="result-row"><span class="result-key">Sweep</span><span class="result-val" id="res-sweep">—</span></div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:16px">
+        <div class="panel-title" style="margin-bottom:10px">Agent Status</div>
+        <div id="agent-dots">
+          <div class="agent-dot-row"><div class="a-dot" id="d-session"></div><span class="a-name">session_monitor</span><span class="a-ms" id="dm-session">—</span></div>
+          <div class="agent-dot-row"><div class="a-dot" id="d-news"></div><span class="a-name">news_sentinel</span><span class="a-ms" id="dm-news">—</span></div>
+          <div class="agent-dot-row"><div class="a-dot" id="d-regime"></div><span class="a-name">regime_classifier</span><span class="a-ms" id="dm-regime">—</span></div>
+          <div class="agent-dot-row"><div class="a-dot" id="d-structure"></div><span class="a-name">structure_analyst</span><span class="a-ms" id="dm-structure">—</span></div>
+          <div class="agent-dot-row"><div class="a-dot" id="d-bias"></div><span class="a-name">bias_detector</span><span class="a-ms" id="dm-bias">—</span></div>
+          <div class="agent-dot-row"><div class="a-dot" id="d-volume"></div><span class="a-name">volume_analyst</span><span class="a-ms" id="dm-volume">—</span></div>
+          <div class="agent-dot-row"><div class="a-dot" id="d-entry"></div><span class="a-name">entry_exit_timer</span><span class="a-ms" id="dm-entry">—</span></div>
+          <div class="agent-dot-row"><div class="a-dot" id="d-risk"></div><span class="a-name">risk_manager</span><span class="a-ms" id="dm-risk">—</span></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel-title" style="margin-bottom:8px">Execution Log</div>
+        <div id="exec-log-list" style="font-size:10px;color:var(--text3);font-family:'DM Mono',monospace">Awaiting pipeline run...</div>
+      </div>
+    </div>
+  </div>
+</div><!-- end page-pipeline -->
+
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- PAGE: JOURNAL                                             -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-journal">
+  <div class="panel" style="border-bottom:1px solid var(--border)">
+    <div class="panel-title">Session Performance · Last 30 Days</div>
+    <div class="perf-grid">
+      <div class="perf-card"><div class="perf-label">Total Trades</div><div class="perf-val">12</div><div class="perf-delta up">+3 this week</div></div>
+      <div class="perf-card"><div class="perf-label">Win Rate</div><div class="perf-val">83%</div><div class="perf-delta up">+5% vs last month</div></div>
+      <div class="perf-card"><div class="perf-label">Avg Win</div><div class="perf-val" style="color:var(--green2)">$71.42</div><div class="perf-delta up">+$12.50</div></div>
+      <div class="perf-card"><div class="perf-label">Avg Loss</div><div class="perf-val" style="color:var(--red2)">$24.85</div><div class="perf-delta up">-$8.20 improved</div></div>
+      <div class="perf-card"><div class="perf-label">Profit Factor</div><div class="perf-val" style="color:var(--gold2)">2.87</div><div class="perf-delta up">+0.45</div></div>
+      <div class="perf-card"><div class="perf-label">Max Drawdown</div><div class="perf-val">0.47%</div><div class="perf-delta up">-0.12% improved</div></div>
+    </div>
+
+    <div class="panel-title">Session Journal</div>
+    <div class="journal-entry">
+      <div class="journal-header">
+        <div><div class="journal-date">2026-03-17</div><div class="journal-session">London/NY Overlap</div></div>
+        <div class="journal-pnl dn">-$47.75</div>
+      </div>
+      <div class="journal-body">
+        <div class="journal-stat"><div class="journal-stat-label">Grade</div><div class="journal-stat-val" style="color:var(--gold2)">A+</div></div>
+        <div class="journal-stat"><div class="journal-stat-label">Trades</div><div class="journal-stat-val">5</div></div>
+        <div class="journal-stat"><div class="journal-stat-label">Win Rate</div><div class="journal-stat-val up">100%</div></div>
+        <div class="journal-stat"><div class="journal-stat-label">P&L</div><div class="journal-stat-val dn">-$47.75</div></div>
+      </div>
+    </div>
+    <div class="journal-entry">
+      <div class="journal-header">
+        <div><div class="journal-date">2026-03-16</div><div class="journal-session">Asia Session</div></div>
+        <div class="journal-pnl up">+$125.50</div>
+      </div>
+      <div class="journal-body">
+        <div class="journal-stat"><div class="journal-stat-label">Grade</div><div class="journal-stat-val" style="color:var(--gold2)">A</div></div>
+        <div class="journal-stat"><div class="journal-stat-label">Trades</div><div class="journal-stat-val">3</div></div>
+        <div class="journal-stat"><div class="journal-stat-label">Win Rate</div><div class="journal-stat-val up">66%</div></div>
+        <div class="journal-stat"><div class="journal-stat-label">P&L</div><div class="journal-stat-val up">+$125.50</div></div>
+      </div>
+    </div>
+    <div class="journal-entry">
+      <div class="journal-header">
+        <div><div class="journal-date">2026-03-15</div><div class="journal-session">New York Only</div></div>
+        <div class="journal-pnl up">+$89.25</div>
+      </div>
+      <div class="journal-body">
+        <div class="journal-stat"><div class="journal-stat-label">Grade</div><div class="journal-stat-val" style="color:var(--gold2)">A+</div></div>
+        <div class="journal-stat"><div class="journal-stat-label">Trades</div><div class="journal-stat-val">4</div></div>
+        <div class="journal-stat"><div class="journal-stat-label">Win Rate</div><div class="journal-stat-val up">75%</div></div>
+        <div class="journal-stat"><div class="journal-stat-label">P&L</div><div class="journal-stat-val up">+$89.25</div></div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="exec-btn exec-btn-neutral" style="padding:8px 18px;font-size:10px">Export CSV</button>
+      <button class="exec-btn exec-btn-neutral" style="padding:8px 18px;font-size:10px">Export PDF</button>
+      <button class="exec-btn exec-btn-neutral" style="padding:8px 18px;font-size:10px">Sync Notion</button>
+    </div>
+  </div>
+</div><!-- end page-journal -->
+
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- PAGE: PROTECTION                                          -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-protection">
+  <div class="section-grid-2">
+    <div class="panel">
+      <div class="panel-title">Capital Protection</div>
+
+      <div class="protection-status protected" id="prot-status">
+        <span>●</span>
+        <span id="prot-text">CAPITAL PROTECTED — trading enabled</span>
+      </div>
+
+      <button class="kill-switch-btn" id="kill-btn" onclick="toggleKillSwitch()">
+        ACTIVATE KILL SWITCH
+      </button>
+
+      <div class="panel-title" style="margin-top:16px">Consecutive Losses</div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:700;color:var(--white)" id="loss-count">0</div>
+        <div style="color:var(--text2);font-size:11px">/ 2 limit<br><span style="font-size:9px;font-family:'DM Mono',monospace;color:var(--text3)">Auto-suspend at 2</span></div>
+      </div>
+
+      <div class="panel-title">Protection Rules</div>
+      <div class="check-row"><div><div class="check-label">Loss Limit</div><div class="check-sub">Automatic suspension after 2 consecutive losses</div></div></div>
+      <div class="check-row"><div><div class="check-label">Daily Drawdown</div><div class="check-sub">Stop trading if daily loss exceeds 2% of balance</div></div></div>
+      <div class="check-row"><div><div class="check-label">Manual Override</div><div class="check-sub">CEO can manually activate / deactivate at any time</div></div></div>
+
+      <div style="margin-top:12px;padding:10px 12px;background:var(--navy3);border:1px solid var(--border);border-radius:3px;font-family:'DM Mono',monospace;font-size:10px">
+        <div class="check-row" style="padding:2px 0"><span class="check-label">System Status</span><span class="inline-badge ib-green">OPERATIONAL</span></div>
+        <div class="check-row" style="padding:2px 0"><span class="check-label">Last Check</span><span style="color:var(--text)">Just now</span></div>
+        <div class="check-row" style="padding:2px 0"><span class="check-label">Check Frequency</span><span style="color:var(--text)">60s</span></div>
+        <div class="check-row" style="padding:2px 0"><span class="check-label">Response Time</span><span style="color:var(--text)">&lt;1s</span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Institutional Principles</div>
+      <div class="check-row" style="padding:12px 0">
+        <div><div class="check-label" style="font-size:13px;font-weight:500">Smart Money</div><div class="check-sub" style="margin-top:2px">Think like institutions, not retail. Follow the money flow.</div></div>
+      </div>
+      <div class="check-row" style="padding:12px 0">
+        <div><div class="check-label" style="font-size:13px;font-weight:500">Capital First</div><div class="check-sub" style="margin-top:2px">Capital preservation overrides all profit opportunities.</div></div>
+      </div>
+      <div class="check-row" style="padding:12px 0">
+        <div><div class="check-label" style="font-size:13px;font-weight:500">No Confirmation = No Trade</div><div class="check-sub" style="margin-top:2px">All 10 checklist items must pass. No exceptions.</div></div>
+      </div>
+      <div class="check-row" style="padding:12px 0">
+        <div><div class="check-label" style="font-size:13px;font-weight:500">Grade-Based Sizing</div><div class="check-sub" style="margin-top:2px">A+ = full 100K · A = 50K · B = 25K · Below B = no trade</div></div>
+      </div>
+      <div class="check-row" style="padding:12px 0">
+        <div><div class="check-label" style="font-size:13px;font-weight:500">Structure-Based Stops</div><div class="check-sub" style="margin-top:2px">Technical levels only. Never arbitrary pip-based stops.</div></div>
+      </div>
+      <div class="section-note" style="margin-top:16px">AIC operates under strict institutional capital discipline. Every trade must pass the full 10-point decision checklist and maintain minimum 1:2 risk-to-reward. No flag active = prerequisite to execution.</div>
+    </div>
+  </div>
+</div><!-- end page-protection -->
+
+<!-- FOOTER -->
+<div class="footer">
+  <span>AIC · Alvarado Investment Corp · Institutional Trading Dashboard v1.0</span>
+  <span>Smart Money Mindset · Capital Preservation First</span>
+  <span id="footer-oanda">OANDA Practice · $100,000.00</span>
+</div>
+
+<script>
+// ── CLOCK ──────────────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  const h = now.getUTCHours(), m = now.getUTCMinutes(), s = now.getUTCSeconds();
+  const pad = n => String(n).padStart(2,'0');
+  document.getElementById('clock').textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
+
+  let sess, color, sessBlocks = { asia:'', london:'', overlap:'', ny:'' };
+  if      (h>=0 && h<7)  { sess='Asian Session';      color='var(--text2)';   sessBlocks.asia='current'; }
+  else if (h>=7 && h<12) { sess='London Session';     color='var(--blue2)';   sessBlocks.london='current'; }
+  else if (h>=12&& h<15) { sess='London/NY Overlap';  color='var(--gold)';    sessBlocks.overlap='current'; sessBlocks.london='current'; sessBlocks.ny='current'; }
+  else if (h>=12&& h<17) { sess='New York Session';   color='var(--green2)';  sessBlocks.ny='current'; }
+  else                   { sess='Off Hours';           color='var(--text3)';  }
+
+  const sl = document.getElementById('sess-lbl');
+  sl.textContent = sess + ' · UTC';
+  sl.style.color = color;
+
+  ['asia','london','overlap','ny'].forEach(k => {
+    const el = document.getElementById('sess-'+k);
+    if (el) el.classList.toggle('current', sessBlocks[k]==='current');
+  });
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+// ── TICKER ─────────────────────────────────────────────
+const px = {
+  eurusd: { v:1.0842, pip:0.0001, tid:'t-eurusd', cid:'tc-eurusd' },
+  gbpusd: { v:1.2641, pip:0.0001, tid:'t-gbpusd', cid:'tc-gbpusd' },
+  usdjpy: { v:149.82, pip:0.01,   tid:'t-usdjpy', cid:'tc-usdjpy' },
+};
+function tickPrices() {
+  for (const [k,p] of Object.entries(px)) {
+    const d = (Math.random()-0.498)*p.pip*3;
+    p.v = Math.max(0.5, p.v+d);
+    const dps = k==='usdjpy'?2:4;
+    document.getElementById(p.tid).textContent = p.v.toFixed(dps);
+    const ce = document.getElementById(p.cid);
+    ce.textContent = (d>=0?'+':'')+d.toFixed(dps);
+    ce.className = 'ticker-chg '+(d>=0?'up':'dn');
+  }
+}
+setInterval(tickPrices, 2400);
+
+// ── PAGE TABS ──────────────────────────────────────────
+function showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  if (btn) btn.classList.add('active');
+  else document.querySelectorAll('.nav-tab')[['dashboard','pipeline','journal','protection'].indexOf(name)]?.classList.add('active');
+}
+
+// ── EXECUTION PANEL ────────────────────────────────────
+let activeInst = 'EUR/USD', activeUnits = 100000, activeGrade = 'A+';
+
+function selectInst(inst, el) {
+  document.querySelectorAll('.inst-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active'); activeInst = inst;
+  document.getElementById('exec-inst').textContent = inst;
+}
+function selectSize(grade, units, el) {
+  document.querySelectorAll('.size-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active'); activeGrade = grade; activeUnits = units;
+  document.getElementById('exec-units').textContent = units.toLocaleString();
+}
+function toggleTrading() {
+  const st = document.getElementById('exec-status');
+  st.textContent = 'Trading paused.';
+}
+function executeTrade(dir) {
+  const st = document.getElementById('exec-status');
+  const price = Object.values(px)[0].v.toFixed(4);
+  st.textContent = `${dir} ${activeUnits.toLocaleString()} ${activeInst} @ ${price} — Order sent.`;
+  st.style.color = dir==='BUY'?'var(--green2)':'var(--red2)';
+  setTimeout(() => { st.style.color='var(--text2)'; }, 3000);
+}
+
+// ── KILL SWITCH ────────────────────────────────────────
+let killActive = false;
+function toggleKillSwitch() {
+  killActive = !killActive;
+  const btn  = document.getElementById('kill-btn');
+  const stat = document.getElementById('prot-status');
+  const txt  = document.getElementById('prot-text');
+  if (killActive) {
+    btn.textContent = 'DEACTIVATE KILL SWITCH';
+    btn.classList.add('armed');
+    stat.className = 'protection-status suspended';
+    txt.textContent = 'KILL SWITCH ARMED — trading suspended';
+  } else {
+    btn.textContent = 'ACTIVATE KILL SWITCH';
+    btn.classList.remove('armed');
+    stat.className = 'protection-status protected';
+    txt.textContent = 'CAPITAL PROTECTED — trading enabled';
+  }
+}
+
+// ── PIPELINE SIMULATION ────────────────────────────────
+let pipeRunning = false;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function setNode(id, state, status) {
+  const el = document.getElementById('an-'+id);
+  const st = document.getElementById('as-'+id);
+  if (!el) return;
+  el.classList.remove('node-running','node-done');
+  if (state) el.classList.add('node-'+state);
+  if (st && status) st.textContent = status;
+}
+function setDot(id, state, ms) {
+  const d = document.getElementById('d-'+id);
+  const m = document.getElementById('dm-'+id);
+  if (!d) return;
+  d.className = 'a-dot ' + (state||'');
+  if (m) m.textContent = ms ? ms+'ms' : '—';
+}
+function resetPipe() {
+  ['session','news','regime','structure','bias','volume','entry','risk'].forEach(a => { setDot(a,'',null); setNode(a,null,'IDLE'); });
+  ['data','orch','agg','dec','o1','o2','o3','o4'].forEach(n => setNode(n,null,'STANDBY'));
+  document.getElementById('exec-log-list').innerHTML = '<span style="color:var(--text3)">Running...</span>';
+}
+function logLine(agent, state, ms) {
+  const el = document.getElementById('exec-log-list');
+  if (el.textContent.includes('Awaiting') || el.textContent.includes('Running')) el.innerHTML = '';
+  const colors = { done:'var(--green2)', run:'var(--amber2)', error:'var(--red2)' };
+  const row = document.createElement('div');
+  row.className = 'exec-log-row ani';
+  row.innerHTML = `<div class="el-dot" style="background:${colors[state]||'var(--text3)'}"></div><span class="el-name">${agent}</span><span class="el-ms">${ms?ms+'ms':''}</span>`;
+  el.insertBefore(row, el.firstChild);
+}
+
+async function runPipeline() {
+  if (pipeRunning) return;
+  pipeRunning = true;
+  const btn = document.getElementById('pipe-btn');
+  btn.disabled = true; btn.textContent = '⟳ Pipeline running...';
+  resetPipe();
+
+  // Mock data
+  const pair    = 'EUR/USD';
+  const isUp    = Math.random()>0.45;
+  const isTrend = Math.random()>0.38;
+  const hasSweep= Math.random()>0.72;
+  const newsRisk= Math.random()>0.78?'MEDIUM':'CLEAR';
+  const score   = hasSweep?25+Math.floor(Math.random()*20): isTrend?62+Math.floor(Math.random()*28):45+Math.floor(Math.random()*25);
+  const regime  = isTrend?'TRENDING':(Math.random()>0.15?'RANGING':'SQUEEZE');
+  const bias    = isUp?'BULLISH':'BEARISH';
+  const baseP   = px.eurusd.v;
+  const pip     = 0.0001;
+  const slPip   = 18+Math.floor(Math.random()*12);
+  const tpPip   = Math.floor(slPip*(1.6+Math.random()*0.8));
+  const sl      = isUp?(baseP-pip*slPip).toFixed(4):(baseP+pip*slPip).toFixed(4);
+  const tp      = isUp?(baseP+pip*tpPip).toFixed(4):(baseP-pip*tpPip).toFixed(4);
+  const rr      = (tpPip/slPip).toFixed(1);
+  const sweepVerdict = hasSweep?(Math.random()>0.4?'SWEEP_CONFIRMED':'SWEEP_LIKELY'):'GENUINE_BREAKOUT';
+  const rec = hasSweep||score<50?'STAND ASIDE':score>=70&&newsRisk==='CLEAR'?'TRADE':'WAIT';
+
+  // Step 1: data
+  setNode('data','running','FIRING'); logLine('tradingview_webhook','run',null);
+  await sleep(500); setNode('data','done','SENT');
+
+  // Step 2: orchestrator
+  setNode('orch','running','ACTIVE'); logLine('aic_chief_of_staff','run',null);
+  await sleep(500);
+
+  // Step 3: T1
+  ['session','news'].forEach(a => { setDot(a,'running',null); setNode(a,'running','RUNNING'); logLine(a+'_agent','run',null); });
+  await sleep(1000+Math.random()*400);
+  const sesMs=820+Math.floor(Math.random()*300), newsMs=910+Math.floor(Math.random()*300);
+  setDot('session','done',sesMs); setNode('session','done','DONE'); logLine('session_monitor_agent','done',sesMs);
+  setDot('news','done',newsMs);   setNode('news','done','DONE');   logLine('news_sentinel_agent','done',newsMs);
+
+  // Step 4: T2
+  ['regime','structure','bias','volume'].forEach(a => { setDot(a,'running',null); setNode(a,'running','RUNNING'); logLine(a+'_agent','run',null); });
+  await sleep(1600+Math.random()*600);
+  const t2={regime:1840+Math.floor(Math.random()*400),structure:1620+Math.floor(Math.random()*300),bias:1540+Math.floor(Math.random()*300),volume:1410+Math.floor(Math.random()*300)};
+  for (const [a,ms] of Object.entries(t2)) { setDot(a,'done',ms); setNode(a,'done','DONE'); logLine(a+'_agent','done',ms); }
+
+  // Step 5: T3
+  ['entry','risk'].forEach(a => { setDot(a,'running',null); setNode(a,'running','RUNNING'); logLine(a+'_agent','run',null); });
+  await sleep(1200+Math.random()*400);
+  const entMs=1380+Math.floor(Math.random()*300), riskMs=1200+Math.floor(Math.random()*300);
+  setDot('entry','done',entMs); setNode('entry','done','DONE'); logLine('entry_exit_timer_agent','done',entMs);
+  setDot('risk','done',riskMs); setNode('risk','done','DONE');  logLine('risk_manager_agent','done',riskMs);
+
+  // Step 6: Aggregator
+  setNode('agg','running','SCORING'); logLine('signal_aggregator','run',null);
+  await sleep(500); setNode('agg','done','DONE'); logLine('signal_aggregator','done',410);
+
+  // Step 7: Decision
+  setNode('dec','running','DECIDING'); logLine('decision_engine','run',null);
+  await sleep(350); setNode('dec','done','DONE'); logLine('decision_engine','done',192);
+  setNode('orch','done','COMPLETE'); logLine('aic_chief_of_staff','done',null);
+
+  // Outputs
+  ['o1','o2','o3','o4'].forEach(n => setNode(n,'done',''));
+  document.getElementById('o-daytype').textContent = regime;
+  document.getElementById('o-bias').textContent    = bias;
+  document.getElementById('o-entry').textContent   = hasSweep?'SWEEP FADE — next candle':isTrend?'Pullback to mid-band':'Band touch entry';
+  document.getElementById('o-risk').textContent    = `SL ${sl} · TP ${tp} · 1:${rr}`;
+
+  // Result sidebar
+  document.getElementById('res-pair').textContent = pair;
+  const recEl = document.getElementById('res-rec');
+  recEl.textContent = rec;
+  recEl.className = 'result-rec '+(rec==='TRADE'?'r-trade':rec==='WAIT'?'r-wait':'r-aside');
+  const bar = document.getElementById('res-score-bar');
+  bar.style.width = score+'%';
+  bar.style.background = score>=70?'var(--green2)':score>=50?'var(--amber2)':'var(--red2)';
+  document.getElementById('res-score').textContent   = score;
+  document.getElementById('res-regime').textContent  = regime;
+  document.getElementById('res-bias').textContent    = bias;
+  document.getElementById('res-bias').className      = 'result-val '+(isUp?'bull':'bear');
+  document.getElementById('res-entry').textContent   = baseP.toFixed(4);
+  document.getElementById('res-sl').textContent      = sl;
+  document.getElementById('res-tp').textContent      = tp;
+  document.getElementById('res-rr').textContent      = '1:'+rr;
+  document.getElementById('res-news').textContent    = newsRisk;
+  document.getElementById('res-news').className      = 'result-val '+(newsRisk==='HIGH'?'bear':newsRisk==='MEDIUM'?'warn':'bull');
+  document.getElementById('res-sweep').textContent   = sweepVerdict.replace(/_/g,' ');
+  document.getElementById('res-sweep').className     = 'result-val '+(hasSweep?'warn':'bull');
+
+  btn.disabled = false; btn.textContent = '▶ Run Full Analysis';
+  pipeRunning = false;
+}
+</script>
+</body>
+</html>
